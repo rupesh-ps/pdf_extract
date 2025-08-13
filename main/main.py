@@ -6,6 +6,23 @@ import sys
 import cv2
 import fitz
 
+def is_valid_hall_ticket_text(text):
+    patterns = {
+        "exam_name": r"(Foundation\s*Examination|Chartered\s*Accountants\s*Examination)",
+        "srn": r"(WRO[A-Za-z0-9\-]+)",
+    }
+    validation_results = {}
+    for key, pattern in patterns.items():
+        match = re.search(pattern, text, re.IGNORECASE)
+        validation_results[key] = bool(match)
+
+    required_fields = ["exam_name", "srn"]
+    if any(validation_results[field] for field in required_fields):
+        return True, "Valid Hall Ticket"
+    else:
+        return False, "Missing Required Fields"
+
+
 def preprocess_image(image_path):
     image = cv2.imread(image_path)
 
@@ -83,6 +100,10 @@ def process_file(file_path):
     else:
         raise ValueError("Unsupported file type")
     
+    is_valid, message = is_valid_hall_ticket_text(text)
+    if not is_valid:
+        raise ValueError(f"Hall Ticket Validation Failed: {message}")
+
     extracted = extract_roll_and_srn(text)
     if not extracted['roll_number'] or not extracted['srn']:
         raise ValueError("Failed to extract Roll No or SRN")
@@ -101,7 +122,7 @@ if __name__ == "__main__":
     summary = {}
 
     for file_path in all_files:
-        print(f"\nProcessing: {os.path.basename(file_path)}")  # Replaces input prompt
+        print(f"\nProcessing: {os.path.basename(file_path)}")
         try:
             result = process_file(file_path)
             summary[os.path.basename(file_path)] = result
