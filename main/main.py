@@ -112,7 +112,7 @@ def process_file(file_path):
     return extracted
 
 if __name__ == "__main__":
-    folder_path = "/home/rpsts/pdf_extract/samples"
+    folder_path = "./samples"
 
     if not os.path.exists(folder_path):
         sys.exit(1)
